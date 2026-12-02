@@ -1,4 +1,4 @@
-import { FormSchema, FieldDescriptor } from '../formSchema';
+import { FormSchema, FieldDescriptor, isNodeTitle } from '../formSchema';
 
 /**
  * Maps a proposal key to the field on this form that should receive it.
@@ -31,7 +31,9 @@ export function findTarget(schema: FormSchema, key: string): FieldDescriptor | n
   };
 
   switch (key) {
-    case 'title': return byLabel(/^title$/);
+    // By machine name first: Program labels its title "Page Title", and the label rule
+    // then found nothing and the proposal fell through to the metatag.
+    case 'title': return schema.fields.find(f => isNodeTitle(f)) ?? byLabel(/^title$/);
     case 'subtitle': return byLabel(/^subtitle/);
     case 'summary': return byLabel(/^summary$/);
     case 'body': return byLabel(/^body$/);

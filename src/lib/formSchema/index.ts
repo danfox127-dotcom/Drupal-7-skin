@@ -7,7 +7,7 @@ export {
   walkForm, findNodeForm, readVerticalTabs, baseNameOf, isAddableParagraphsWidget,
   preciseBaseName, belongsToPreciseBase,
 } from './walkForm';
-export { assignSection, SECTION_RULES } from './sectionRules';
+export { assignSection, SECTION_RULES, isNodeTitle } from './sectionRules';
 export { keepFieldOrder } from './order';
 export { displayLabelFor, wasRelabelled, assignDisplayLabels } from './displayLabels';
 

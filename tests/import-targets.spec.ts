@@ -185,3 +185,16 @@ test.describe('where an approved proposal lands', () => {
     }
   });
 });
+
+test.describe('a node title with its own label', () => {
+  test('the title proposal lands on title_field when Program labels it "Page Title"', async ({ page }) => {
+    const relabelled = specialty.replace(
+      /(<label for="edit-title">)Title/,
+      '$1Page Title'
+    );
+    expect(relabelled, 'fixture must carry the Title module label for this to mean anything').not.toBe(specialty);
+    const t = await target(page, relabelled, 'title');
+    expect(t.error).toBeUndefined();
+    expect(t.baseName).toBe('title_field');
+  });
+});

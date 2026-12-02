@@ -504,9 +504,11 @@ test.describe('live News form — regressions from the real site', () => {
     await open(page, 'node-add-news-live.html');
     const schema = (await live(page))!;
     const title = schema.fields.find(f => f.machineName === 'title_field[und][0][value]')!;
-    // The whole label-first bet: a /^title$/ name pattern would have missed this.
+    // A bare /^title$/ name pattern missed this, so it used to be caught by its label.
+    // The label proved the weaker signal — Program labels it "Page Title" — so it is now
+    // claimed by its full machine name, ahead of every label rule.
     expect(title.section).toBe('primary');
-    expect(title.matchedBy).toContain(':label');
+    expect(title.matchedBy).toBe('primary.title.byMachineName:machineName');
     expect(title.required).toBe(true);
   });
 
@@ -893,5 +895,56 @@ test.describe('re-reading the form after widgets have been relocated', () => {
     const late = result.kept.findIndex(n => n.startsWith('field_late'));
     expect(late).toBe(result.kept.indexOf('title') + 1);
     expect(result.kept.filter(n => !n.startsWith('field_late'))).toEqual(result.before);
+  });
+});
+
+/**
+ * The node title is identified by its machine name, not its label.
+ *
+ * Every captured type labels the Title module's field exactly "Title", and the rules
+ * matched that label. Program on vagelos.columbia.edu does not: its title is labelled
+ * "Page Title", which the metatag rule (`^page title$`) claimed — so the title was filed
+ * under SEO and the editor showed no way to change it, only the Meta Title. Any other
+ * relabel ("Program Name") fell to the type-fields grid below the body instead.
+ */
+test.describe('a node title with its own label', () => {
+  for (const label of ['Page Title', 'Program Name']) {
+    test(`is still the node title when labelled "${label}"`, async ({ page }) => {
+      await open(page, 'captured/page.html');
+      const result = await page.evaluate((newLabel) => {
+        const el = document.querySelector('label[for="edit-title-field-und-0-value"]')!;
+        el.firstChild!.textContent = `${newLabel} `;
+        const api = (window as any).FormSchema;
+        const schema = api.discoverSchema(document, { pathname: '/node/23116/edit' });
+        const byName = (n: string) => schema.fields.find((f: any) => f.machineName === n);
+        const title = byName('title_field[und][0][value]');
+        const meta = byName('metatags[und][title][value]');
+        return {
+          label: title?.label,
+          section: title?.section,
+          isNodeTitle: api.isNodeTitle(title),
+          metaSection: meta?.section,
+          metaIsNodeTitle: api.isNodeTitle(meta),
+          titles: schema.fields.filter((f: any) => api.isNodeTitle(f)).map((f: any) => f.machineName),
+        };
+      }, label);
+      expect(result.label).toBe(label);
+      expect(result.section).toBe('primary');
+      expect(result.isNodeTitle).toBe(true);
+      // The meta title must stay where it was, and must not be mistaken for the node's.
+      expect(result.metaSection).toBe('search');
+      expect(result.metaIsNodeTitle).toBe(false);
+      expect(result.titles).toEqual(['title_field[und][0][value]']);
+    });
+  }
+
+  test('core title (no Title module) is the node title too', async ({ page }) => {
+    await open(page, 'node-add-page.html');
+    const result = await page.evaluate(() => {
+      const api = (window as any).FormSchema;
+      const schema = api.discoverSchema(document, { pathname: '/node/add/page' });
+      return schema.fields.filter((f: any) => api.isNodeTitle(f)).map((f: any) => f.machineName);
+    });
+    expect(result).toEqual(['title']);
   });
 });
