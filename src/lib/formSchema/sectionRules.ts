@@ -254,6 +254,19 @@ export const SECTION_RULES: SectionRule[] = [
     names: [/field_references/],
   },
 
+  /**
+   * A Paragraphs widget represented by its "Add …" button (see walkForm): Gallery's
+   * `field_generic_paragraphs_add_more_add_more_bundle_image`. Ahead of Multimedia because
+   * the name ends in the ITEM TYPE, and `_image` matched `multimedia.images` — so where
+   * the field sat depended on what its item type is called, and it moved section as soon
+   * as the first item was added and the item's own fields took over.
+   */
+  {
+    id: 'typeFields.paragraphsAddButton',
+    section: 'typeFields',
+    machineNames: [/_add_more_add_more_bundle_/],
+  },
+
   // --- Multimedia ---------------------------------------------------------
   {
     id: 'multimedia.images',

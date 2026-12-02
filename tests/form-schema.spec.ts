@@ -1040,3 +1040,78 @@ test.describe('a link field\'s "Title" part', () => {
     expect(result.primary).not.toContain('field_timeline_entry_link[und][0][title]');
   });
 });
+
+/**
+ * A Paragraphs widget whose only control is its "Add …" button.
+ *
+ * Gallery on vagelos.columbia.edu offers one item type, so Drupal draws no type select —
+ * just "Add Image". Submit buttons are structural, so the walker dropped it, the required
+ * Images field did not exist, and a new gallery could not be finished in the editor.
+ * Captured from the live form, empty and after one press of "Add Image".
+ */
+test.describe('Gallery: a Paragraphs field with only an add button', () => {
+  const ADD = 'field_generic_paragraphs_add_more_add_more_bundle_image';
+
+  test('the empty Images field is found, labelled, required, and backed by its add button', async ({ page }) => {
+    await open(page, 'node-add-gallery.html');
+    const schema = (await schemaOf(page, '/node/add/gallery'))!;
+    const images = schema.fields.find(f => f.machineName === ADD);
+    expect(images, 'the Images field must exist on a new gallery').toBeDefined();
+    expect(images).toMatchObject({ label: 'Images', kind: 'paragraphs', required: true, section: 'typeFields' });
+  });
+
+  test('once an item exists, its own fields carry the widget and the button is not added', async ({ page }) => {
+    await open(page, 'node-add-gallery-one-item.html');
+    const schema = (await schemaOf(page, '/node/add/gallery'))!;
+    expect(schema.fields.some(f => f.machineName.startsWith('field_generic_paragraphs[und][0]')),
+      'fixture must carry an item for this to mean anything').toBe(true);
+    expect(schema.fields.map(f => f.machineName)).not.toContain(ADD);
+    expect(schema.fields.some(f => /add_more/.test(f.machineName) && f.kind !== 'paragraphs')).toBe(false);
+  });
+
+  /**
+   * Classified by what the control IS, not by its name.
+   *
+   * Gallery's field is `field_generic_paragraphs`, and the classifier only recognised a
+   * Paragraphs control by /paragraph/ in its name. Lab's Members, Unit's Unit Heads and
+   * News's Video are named for what they hold, so their add buttons came out as `text`:
+   * a text box bound to Drupal's button, instead of the relocated widget.
+   */
+  for (const fixture of ['captured/unit.html', 'captured/news.html', 'captured/page.html',
+    'captured/landing.html', 'captured/specialty.html', 'node-add-gallery.html']) {
+    test(`every field backed by a button is a Paragraphs widget — ${fixture}`, async ({ page }) => {
+      await open(page, fixture);
+      const buttons = await page.evaluate(() => {
+        const api = (window as any).FormSchema;
+        const schema = api.discoverSchema(document, { pathname: '/node/1/edit' });
+        return schema.fields
+          .filter((f: any) => f.elements[0]?.type === 'submit')
+          .map((f: any) => ({ name: f.machineName, kind: f.kind }));
+      });
+      for (const b of buttons) expect(b.kind, b.name).toBe('paragraphs');
+    });
+  }
+
+  test('Unit Heads, empty, is a field — named for what it holds, not "paragraphs"', async ({ page }) => {
+    await open(page, 'captured/unit.html');
+    const schema = (await schemaOf(page, '/node/add/unit'))!;
+    const heads = schema.fields.find(f => f.machineName === 'field_unit_heads_add_more_add_more_bundle_cola_cups_profiles');
+    expect(heads).toMatchObject({ label: 'Unit Heads', kind: 'paragraphs', section: 'typeFields' });
+  });
+
+  test('a nested widget\'s button inside an item is never its own field', async ({ page }) => {
+    // People List: Persons hold Phones and Emails, each a Paragraphs widget with its own
+    // add button. Only the outermost widget is a field; the rest travel with it.
+    await open(page, 'clone/page-people-list.html');
+    const nested = await page.evaluate(() => {
+      const api = (window as any).FormSchema;
+      const schema = api.discoverSchema(document, { pathname: '/node/1/edit' });
+      return schema.fields
+        .filter((f: any) => f.elements[0]?.type === 'submit')
+        .filter((f: any) => f.elements[0].closest('.field-widget-paragraphs-embed')
+          ?.parentElement?.closest('.field-widget-paragraphs-embed'))
+        .map((f: any) => f.machineName);
+    });
+    expect(nested).toEqual([]);
+  });
+});

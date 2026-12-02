@@ -171,6 +171,17 @@ function classify(controls: HTMLElement[], wrapper: Element): FieldKind {
   const first = controls[0];
   const tag = first.tagName;
 
+  /**
+   * An empty Paragraphs widget's add button (see collectFieldGroups). By what it is, not
+   * by name: the name test below catches `field_generic_paragraphs`, but Lab's Members,
+   * Unit's Unit Heads and News's Video are named for what they hold, and their buttons
+   * came out as `text` — a text box bound to Drupal's button.
+   */
+  if (tag === 'INPUT' && first.classList.contains('paragraphs-add-more-submit')
+    && isAddableParagraphsWidget(first)) {
+    return 'paragraphs';
+  }
+
   if (isAddableParagraphsWidget(wrapper)
     && (wrapper.querySelector('.paragraphs-subform, [class*="paragraph-type"]')
       || /paragraph/i.test(first.getAttribute('name') ?? ''))) {
@@ -414,6 +425,30 @@ function collectFieldGroups(form: HTMLFormElement): Map<string, HTMLElement[]> {
     covered.add(base);
     groups.set(fid.name, [fid]);
   }
+
+  /**
+   * Empty Paragraphs widgets that offer only an "Add …" button.
+   *
+   * With more than one item type Drupal renders a type <select>, which is a field like any
+   * other. With exactly one — vagelos Gallery's Images, item type "Image" — it renders no
+   * select, just `paragraphs-add-more-submit` "Add Image". Submits are dropped above, so
+   * the required Images field did not exist and a new gallery could not be finished.
+   *
+   * The button stands in for the field only while the widget is EMPTY: once an item
+   * exists its own controls represent the widget, and relocating any of them carries the
+   * whole widget. And only for the OUTERMOST widget: a nested one (a Person's Phones) has
+   * its own add button, but it belongs to its item and travels with the outer widget.
+   */
+  const grouped = new Set([...groups.values()].flat());
+  form.querySelectorAll<HTMLElement>('.field-widget-paragraphs-embed').forEach(widget => {
+    if (widget.parentElement?.closest('.field-widget-paragraphs-embed')) return;
+    const add = widget.querySelector<HTMLInputElement>('input.paragraphs-add-more-submit[name]');
+    if (!add) return;
+    const hasControl = Array.from(widget.querySelectorAll('input, select, textarea'))
+      .some(el => grouped.has(el as HTMLElement));
+    if (hasControl) return;
+    groups.set(add.name, [add]);
+  });
 
   return groups;
 }

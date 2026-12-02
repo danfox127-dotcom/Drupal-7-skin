@@ -253,11 +253,33 @@ export function writeValue(field: FieldDescriptor, value: FieldValue): boolean {
 
     default: {
       const el = els[0] as HTMLInputElement;
+      /**
+       * A button holds no content. An empty Paragraphs widget is represented by its "Add
+       * Image" submit, so a draft records "Add Image" for it; writing anything else would
+       * rename Drupal's button. Succeed only when the write would change nothing.
+       */
+      if (el.tagName === 'INPUT' && /^(submit|button)$/i.test(el.type)) {
+        return el.value === String(value);
+      }
       el.value = String(value);
       notify(el);
       return true;
     }
   }
+}
+
+/**
+ * True when a required field still needs filling, for the "… still needed" hint.
+ *
+ * An empty value, or a field represented by a button: an empty Paragraphs widget with a
+ * single item type (Gallery's Images) is found through its "Add Image" submit, whose
+ * value is the button's caption. Read as text, a gallery with no images looked complete.
+ */
+export function isUnfilled(field: FieldDescriptor): boolean {
+  const el = field.elements[0] as HTMLInputElement | undefined;
+  if (!el) return true;
+  if (el.tagName === 'INPUT' && /^(submit|button)$/i.test(el.type)) return true;
+  return !el.value;
 }
 
 /** Snapshot of every field's current value, keyed by machine name. */
