@@ -147,12 +147,10 @@ export const SECTION_RULES: SectionRule[] = [
   // --- Left column: the writing surface -----------------------------------
   // Exact names, because "title" as a substring appears in menu link title,
   // page title meta tag, and more.
-  {
-    id: 'primary.title',
-    section: 'primary',
-    names: [/^title$/],
-    labels: [/^title$/],
-  },
+  // The node title itself is claimed by machine name at the top of this table. There is
+  // deliberately no /^title$/ LABEL rule: a link field's text part is labelled "Title"
+  // too (Timeline Entry's field_timeline_entry_link[und][0][title]), and the label rule
+  // set it between the headline and the body, away from its own URL.
   {
     id: 'primary.subtitle',
     section: 'primary',
@@ -238,10 +236,15 @@ export const SECTION_RULES: SectionRule[] = [
       /^conditions?$/, /^profiles?$/, /^providers?$/, /^treatments?$/,
       /^specialt/, /^services?$/,
     ],
+    /**
+     * Whole names, not substrings. `/field_services/` also claimed vagelos Service's
+     * field_services_type, _affiliation, _audience and _categories — taxonomy terms
+     * classifying the service, shown as "Linked items · 0 linked" — and
+     * `/field_treatments/` claimed Condition's rich-text field_treatments_overview.
+     */
     names: [
       /related_/,
-      /field_conditions/, /field_profiles/, /field_providers/,
-      /field_treatments/, /field_specialties/, /field_services/,
+      /^field_(conditions|profiles|providers|treatments|specialties|services)$/,
     ],
   },
   {

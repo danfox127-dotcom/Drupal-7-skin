@@ -948,3 +948,95 @@ test.describe('a node title with its own label', () => {
     expect(result).toEqual(['title']);
   });
 });
+
+/**
+ * A related-content name is a whole field name, not a prefix.
+ *
+ * The rule matched `/field_services/` and friends as substrings. On vagelos Service that
+ * claimed field_services_type, _affiliation, _audience and _categories — taxonomy term
+ * autocompletes classifying the service — into Related Content as "Linked items · 0
+ * linked". On Condition it claimed field_treatments_overview, a rich-text overview.
+ */
+test.describe('related-content names are matched whole', () => {
+  const inject = (fields: { name: string; label: string; tag?: string }[]) => {
+    const form = document.querySelector('form.node-form, form[id$="-node-form"]')!;
+    for (const f of fields) {
+      const item = document.createElement('div');
+      item.className = 'form-item';
+      const id = 'x-' + f.name.replace(/\W+/g, '-');
+      item.innerHTML = f.tag === 'textarea'
+        ? `<label for="${id}">${f.label}</label><textarea id="${id}" name="${f.name}"></textarea>`
+        : `<label for="${id}">${f.label}</label><input type="text" id="${id}" name="${f.name}" />`;
+      form.appendChild(item);
+    }
+  };
+
+  test('Service taxonomy fields stay out of Related Content; the real reference stays in', async ({ page }) => {
+    await open(page, 'captured/page.html');
+    const result = await page.evaluate((src) => {
+      // eslint-disable-next-line no-new-func
+      new Function('fields', src)([
+        { name: 'field_services_type[und]', label: 'Type' },
+        { name: 'field_services_affiliation[und]', label: 'Affiliation' },
+        { name: 'field_services_audience[und]', label: 'Audience' },
+        { name: 'field_services_categories[und]', label: 'Categories' },
+        { name: 'field_services[und][0][target_id]', label: 'Linked services' },
+      ]);
+      const api = (window as any).FormSchema;
+      const schema = api.discoverSchema(document, { pathname: '/node/add/service' });
+      return Object.fromEntries(schema.fields
+        .filter((f: any) => f.baseName.startsWith('field_services'))
+        .map((f: any) => [f.baseName, f.section]));
+    }, `(${inject.toString()})(fields)`);
+    expect(result).toEqual({
+      field_services_type: 'typeFields',
+      field_services_affiliation: 'typeFields',
+      field_services_audience: 'typeFields',
+      field_services_categories: 'typeFields',
+      field_services: 'related',
+    });
+  });
+
+  test('Condition\'s Treatments Overview is writing, not a related reference', async ({ page }) => {
+    await open(page, 'captured/condition.html');
+    const result = await page.evaluate(() => {
+      const api = (window as any).FormSchema;
+      const schema = api.discoverSchema(document, { pathname: '/node/1/edit' });
+      const of = (b: string) => schema.fields.find((f: any) => f.baseName === b)?.section;
+      return { overview: of('field_treatments_overview'), treatments: of('field_treatments'), conditions: of('field_conditions') };
+    });
+    expect(result.treatments, 'fixture must carry the real reference for this to mean anything').toBe('related');
+    expect(result.overview).not.toBe('related');
+  });
+});
+
+/**
+ * Only the node's own title is the title.
+ *
+ * Timeline Entry has a link field whose text part (`field_timeline_entry_link[und][0][title]`)
+ * Drupal labels "Title". The label rule put it in the writing column between the headline
+ * and the body, far from its own URL and "Open URL in a New Window" checkbox.
+ */
+test.describe('a link field\'s "Title" part', () => {
+  test('stays with its URL, not beside the headline', async ({ page }) => {
+    await open(page, 'captured/page.html');
+    const result = await page.evaluate(() => {
+      const form = document.querySelector('form.node-form, form[id$="-node-form"]')!;
+      const item = document.createElement('div');
+      item.innerHTML = `
+        <div class="form-item"><label for="lt">Title </label><input type="text" id="lt" name="field_timeline_entry_link[und][0][title]" /></div>
+        <div class="form-item"><label for="lu">URL </label><input type="text" id="lu" name="field_timeline_entry_link[und][0][url]" /></div>`;
+      form.appendChild(item);
+      const api = (window as any).FormSchema;
+      const schema = api.discoverSchema(document, { pathname: '/node/add/timeline-entry' });
+      const byName = (n: string) => schema.fields.find((f: any) => f.machineName === n);
+      return {
+        linkTitle: byName('field_timeline_entry_link[und][0][title]')?.section,
+        linkUrl: byName('field_timeline_entry_link[und][0][url]')?.section,
+        primary: schema.fields.filter((f: any) => f.section === 'primary').map((f: any) => f.machineName),
+      };
+    });
+    expect(result.linkTitle).toBe(result.linkUrl);
+    expect(result.primary).not.toContain('field_timeline_entry_link[und][0][title]');
+  });
+});
