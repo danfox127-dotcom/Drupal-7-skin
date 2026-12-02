@@ -25,7 +25,7 @@ interface Props {
    *
    * Passed in rather than looked up here because it lives in a different section, and
    * because its machine name varies — a site running the Title module calls it
-   * title_field, so only the label identifies it.
+   * title_field. primaryRole recognises both names, whatever the type labels it.
    */
   nodeTitle?: FieldDescriptor;
   errorFor: (field: FieldDescriptor) => string | null;

@@ -1,6 +1,6 @@
 import React, { useState, useCallback } from 'react';
 import { AlertCircle } from 'lucide-react';
-import { FieldDescriptor } from '../../lib/formSchema';
+import { FieldDescriptor, isNodeTitle } from '../../lib/formSchema';
 import { readValue, writeValue } from '../../lib/fieldBinding';
 import { useNativeSync } from './useNativeSync';
 import { SlottedFieldsContext } from './FieldControl';
@@ -204,8 +204,14 @@ export const PrimaryField = ({ field, role, error, onChange }: Props) => {
   );
 };
 
-/** Classifies a primary field by label, or null when it is not one of the four. */
+/**
+ * Classifies a primary field, or null when it is not one of the four.
+ *
+ * The title goes by machine name first: Program labels it "Page Title", and by label alone
+ * it was not recognised as the headline. The rest go by label.
+ */
 export function primaryRole(field: FieldDescriptor): Props['role'] | null {
+  if (isNodeTitle(field)) return 'title';
   const label = field.label.toLowerCase();
   if (/^title$/.test(label)) return 'title';
   if (/^subtitle/.test(label)) return 'subtitle';

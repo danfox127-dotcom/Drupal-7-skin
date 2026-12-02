@@ -45,6 +45,27 @@ const VERTICAL_TAB_LEGENDS = [
   'authoring information', 'publishing options',
 ];
 
+/**
+ * The node's own title, by machine name.
+ *
+ * These sites run the Title module, so the title is `title_field[<lang>][0][value]`; a
+ * form without it has core's bare `title`. Both names are unambiguous where the label is
+ * not: every captured type labels it "Title", but Program on vagelos.columbia.edu labels it
+ * "Page Title" — which is also the metatag's label — and a type may call it anything.
+ * Matching the label alone filed Program's title under SEO, leaving the editor no way to
+ * change it.
+ */
+const NODE_TITLE_MACHINE_NAMES: RegExp[] = [
+  /^title_field\[[^\]]*\]\[0\]\[value\]$/,
+  /^title$/,
+];
+
+/** True for the node's own title field, whatever the content type labels it. */
+export function isNodeTitle(field: { machineName?: string } | null | undefined): boolean {
+  const name = (field?.machineName ?? '').trim().toLowerCase();
+  return Boolean(name) && NODE_TITLE_MACHINE_NAMES.some(p => p.test(name));
+}
+
 const matches = (value: string, patterns: (string | RegExp)[] | undefined): boolean => {
   if (!patterns || !value) return false;
   return patterns.some(p =>
@@ -56,6 +77,17 @@ const matches = (value: string, patterns: (string | RegExp)[] | undefined): bool
  * Ordered rules. Read top to bottom; first hit wins.
  */
 export const SECTION_RULES: SectionRule[] = [
+  /**
+   * The node title, claimed by machine name before any label rule can see it.
+   *
+   * First because its label is the least reliable thing about it: Program's "Page Title"
+   * matched `seo.verticalTabs` below, which is there for the metatag of the same name.
+   */
+  {
+    id: 'primary.title.byMachineName',
+    section: 'primary',
+    machineNames: NODE_TITLE_MACHINE_NAMES,
+  },
   /**
    * Framework fields, claimed by NAME before anything else.
    *
