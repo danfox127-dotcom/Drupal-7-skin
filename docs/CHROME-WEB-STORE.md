@@ -7,13 +7,18 @@
 | **Item ID** | `ebooneiidohdlmcddhnlnnolhjehpcec` |
 | **Listing** | https://chromewebstore.google.com/detail/ebooneiidohdlmcddhnlnnolhjehpcec |
 | **Visibility** | Unlisted — never appears in store search; the link above is the only way in |
-| **Version published** | 0.5.0 (optional Connect to Varys) |
-| **Approved** | 22 October 2026 (0.2.2 was first approved 17 September 2026) |
+| **Version published** | 0.8.1 |
+| **Approved** | 9 December 2026 (0.2.2 was first approved 17 September 2026; 0.5.0 on 22 October 2026) |
 
 The id is also in `src/lib/updateCheck.ts` as `STORE_ID`, where it does real work: a
 build compares `chrome.runtime.id` against it to know whether it is the store copy
 (which Chrome updates, and which therefore must not nag) or a hand-loaded one (which
 Chrome will never update, and which is told to migrate). Keep the two in step.
+
+**Connect to Varys works only in the store copy.** Varys hands its key to the store's
+extension id, and an unpacked copy gets a different id, so Connect to Varys from an
+unpacked build goes nowhere. A Varys change that has to be tried in a real install means
+a store release.
 
 **Do not run the store copy and an unpacked copy in the same Chrome profile.** They get
 different extension ids, so Chrome treats them as unrelated extensions — but both match

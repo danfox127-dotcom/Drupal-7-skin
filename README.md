@@ -25,13 +25,18 @@ admin markup works as-is. The **Log Form Schema** toggle prints what a new site 
 ## Installing it
 
 **If you just want to use the extension, see [docs/INSTALL.md](docs/INSTALL.md).** The
-short version:
+short version: install it from the Chrome Web Store (unlisted, so the link is the only way
+in):
 
-1. Open **[the latest release](../../releases/latest)**
-2. Under **Assets**, download `d7-studio-extension-<version>.zip`
-3. Unzip it
-4. Go to `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, and
-   select the unzipped folder
+**https://chromewebstore.google.com/detail/ebooneiidohdlmcddhnlnnolhjehpcec**
+
+Chrome keeps a store install up to date, and only the store copy can Connect to Varys.
+If you previously loaded it unpacked, remove that copy at `chrome://extensions`.
+
+The zip on each GitHub release is a fallback only: download
+`d7-studio-extension-<version>.zip` from **[the latest release](../../releases/latest)**,
+unzip it, and **Load unpacked** at `chrome://extensions` with Developer mode on. It never
+updates itself.
 
 > **Do not use the green "Code → Download ZIP" button.** That gives you the source, which
 > has no `dist/` folder and a manifest pointing at TypeScript. Chrome accepts it, shows the
