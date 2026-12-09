@@ -3,7 +3,7 @@ import { ChevronUp, ChevronDown, AlertCircle } from 'lucide-react';
 import {
   FormSchema, FieldDescriptor, SectionId,
 } from '../../lib/formSchema';
-import { readAll, writeAll, submitForm, syncRichEditorsToDom, readValue } from '../../lib/fieldBinding';
+import { readAll, writeAll, submitForm, syncRichEditorsToDom, readValue, isUnfilled } from '../../lib/fieldBinding';
 import {
   Draft, ConflictState, draftKey, readChangedStamp, loadDraft, saveDraft,
   clearDraft, assessDraft, formatAge,
@@ -440,11 +440,7 @@ export const NodeEditor = ({ schema, slottedFields }: Props) => {
 
   // --- Completion hint ---------------------------------------------------
   const missingRequired = useMemo(
-    () => schema.fields.filter(f => {
-      if (!f.required) return false;
-      const el = f.elements[0] as HTMLInputElement | undefined;
-      return !el?.value;
-    }),
+    () => schema.fields.filter(f => f.required && isUnfilled(f)),
     [schema.fields]
   );
 

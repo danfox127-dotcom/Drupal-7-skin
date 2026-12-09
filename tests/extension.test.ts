@@ -1151,6 +1151,49 @@ test.describe('D7 Studio: relocated native widgets', () => {
     })).toBe(true);
   });
 
+  test('a new gallery shows its Images field, with Add Image, and says it is still needed', async ({ page, context }) => {
+    /**
+     * Found on vagelos: Gallery's Images field offers one item type, so Drupal draws only
+     * an "Add Image" button — no type chooser. The walker dropped submit buttons, so the
+     * required field did not exist and a new gallery could not be finished. Real capture.
+     */
+    const url = `${HOST}/node/add/gallery`;
+    await context.route(url, route => route.fulfill({
+      status: 200, contentType: 'text/html', body: read('node-add-gallery.html'),
+    }));
+    await settingsFor(page);
+    await page.goto(url);
+    await page.waitForSelector('.d7-proxy-ui-form-host', { timeout: OVERLAY_MOUNT_TIMEOUT });
+
+    const add = page.locator('input[name="field_generic_paragraphs_add_more_add_more_bundle_image"]');
+    await expect(add).toBeVisible();
+    const state = await page.evaluate(() => {
+      const button = document.querySelector('input[name="field_generic_paragraphs_add_more_add_more_bundle_image"]')!;
+      const sr = (document.querySelector('.d7-proxy-ui-form-host') as HTMLElement).shadowRoot!;
+      return {
+        relocated: Boolean(button.closest('.d7-relocated-widget')),
+        stillNeeded: /Title and Images still needed/.test(sr.textContent ?? ''),
+        textBoxes: Array.from(sr.querySelectorAll('input[type="text"]'))
+          .filter(i => (i as HTMLInputElement).value === 'Add Image').length,
+      };
+    });
+    expect(state).toEqual({ relocated: true, stillNeeded: true, textBoxes: 0 });
+  });
+
+  test('an empty Unit Heads shows its Add button, though its name never says "paragraphs"', async ({ page, context }) => {
+    const url = `${HOST}/node/add/unit?unit-heads`;
+    await context.route(url, route => route.fulfill({
+      status: 200, contentType: 'text/html', body: read('captured/unit.html'),
+    }));
+    await settingsFor(page);
+    await page.goto(url);
+    await page.waitForSelector('.d7-proxy-ui-form-host', { timeout: OVERLAY_MOUNT_TIMEOUT });
+    const name = 'field_unit_heads_add_more_add_more_bundle_cola_cups_profiles';
+    await expect(page.locator(`input[name="${name}"]`)).toBeVisible();
+    expect(await page.evaluate(n =>
+      Boolean(document.querySelector(`input[name="${n}"]`)!.closest('.d7-relocated-widget')), name)).toBe(true);
+  });
+
   test('a People List moves as one piece, its Title inside it', async ({ page, context }) => {
     /**
      * Reported on vagelos: the People List item's Title sat in a box of its own above the

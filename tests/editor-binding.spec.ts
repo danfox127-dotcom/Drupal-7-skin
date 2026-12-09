@@ -812,3 +812,29 @@ test.describe('multi-select write-back — real capture of List\'s Filtered Prof
     expect(ok).toBe(false);
   });
 });
+
+test.describe('a field backed by an add button', () => {
+  test('a draft cannot rename Drupal\'s "Add Image" button', async ({ page }) => {
+    await open(page, 'node-add-gallery.html');
+    const result = await page.evaluate(() => {
+      const api = (window as any).Editor;
+      const schema = api.discoverSchema(document, { pathname: '/node/add/gallery' });
+      const images = schema.fields.find((f: any) => f.label === 'Images');
+      const same = api.writeValue(images, 'Add Image');
+      const other = api.writeValue(images, 'something a draft recorded');
+      return { same, other, value: images.elements[0].value };
+    });
+    expect(result).toEqual({ same: true, other: false, value: 'Add Image' });
+  });
+
+  test('a gallery with no images still needs its Images, whatever the button says', async ({ page }) => {
+    await open(page, 'node-add-gallery.html');
+    const unfilled = await page.evaluate(() => {
+      const api = (window as any).Editor;
+      const schema = api.discoverSchema(document, { pathname: '/node/add/gallery' });
+      (document.querySelector('[name="title_field[und][0][value]"]') as HTMLInputElement).value = 'Spring';
+      return schema.fields.filter((f: any) => f.required && api.isUnfilled(f)).map((f: any) => f.label);
+    });
+    expect(unfilled).toEqual(['Images']);
+  });
+});
