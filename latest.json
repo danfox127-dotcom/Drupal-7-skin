@@ -1,5 +1,5 @@
 {
-  "version": "0.8.1",
-  "notes": "Fixes since 0.8.0: node title found by machine name, related names matched whole, link titles stay with their URL, empty Paragraphs widgets surfaced.",
-  "download": "https://github.com/danfox127-dotcom/Drupal-7-skin/releases/download/v0.8.1/d7-studio-extension-0.8.1.zip"
+  "version": "0.8.2",
+  "notes": "URL redirects now appear in Search & Social on the edit form: the old addresses that send visitors to the page, with Add redirect, Edit and Delete. They open in a new tab, so nothing typed on the form is lost.",
+  "download": "https://github.com/danfox127-dotcom/Drupal-7-skin/releases/download/v0.8.2/d7-studio-extension-0.8.2.zip"
 }
