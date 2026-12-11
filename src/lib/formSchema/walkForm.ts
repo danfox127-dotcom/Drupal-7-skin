@@ -3,6 +3,7 @@ import {
 } from './types';
 import { assignSection, isAdvancedField } from './sectionRules';
 import { assignDisplayLabels } from './displayLabels';
+import { readRedirects } from './redirects';
 import { hasRichEditorOn } from '../richEditorPresence';
 
 /**
@@ -638,6 +639,7 @@ export function buildSchema(
     detectedFrom,
     fields,
     verticalTabs: readVerticalTabs(form),
+    redirects: readRedirects(form),
     form,
   };
 }

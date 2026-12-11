@@ -97,6 +97,33 @@ export interface VerticalTab {
   element: HTMLElement;
 }
 
+/** One redirect pointing at this node, as the Redirect module's tab lists it. */
+export interface RedirectRow {
+  /** The old path that redirects here, as Drupal shows it (no leading slash). */
+  from: string;
+  /** Link to that old path on the site, which follows the redirect. */
+  fromHref: string;
+  /** Drupal's own words, e.g. "Enabled". */
+  status: string;
+  enabled: boolean;
+  /** e.g. "Default (301)". */
+  type: string;
+  editHref: string;
+  deleteHref: string;
+}
+
+/**
+ * The Redirect module's "URL redirects" tab. It holds links and a table, no form controls,
+ * so it is not a field; see readRedirects.
+ */
+export interface NodeRedirects {
+  /** "Add URL redirect"; empty when the user may not create redirects. */
+  addHref: string;
+  /** Drupal's message when there are none, e.g. "No URL redirects available." */
+  emptyText: string;
+  rows: RedirectRow[];
+}
+
 export interface FormSchema {
   /** Machine name of the content type, e.g. `news`. Null when undetectable. */
   contentType: string | null;
@@ -104,6 +131,8 @@ export interface FormSchema {
   detectedFrom: 'url-add' | 'body-class' | 'form-id' | null;
   fields: FieldDescriptor[];
   verticalTabs: VerticalTab[];
+  /** The URL redirects tab, or null when the form has none. */
+  redirects: NodeRedirects | null;
   /** The form element the fields belong to. */
   form: HTMLFormElement;
 }

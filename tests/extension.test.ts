@@ -1223,6 +1223,63 @@ test.describe('D7 Studio: relocated native widgets', () => {
     expect(layout).toEqual({ titleWithList: true, lastPersonWithList: true, emptyBoxes: 0 });
   });
 
+  /**
+   * Reported: "the redirect menu in the native form is not in the extension menu."
+   *
+   * The Redirect module's URL redirects tab holds a table and links, no form controls, so
+   * it produced no field and the editor dropped it. It now sits in Search & Social, beside
+   * the URL alias. Its links open in a new tab, so nothing typed on this form is lost to a
+   * click, and without Drupal's `destination`, which would open a second copy of this form.
+   */
+  test('URL redirects are listed in Search & Social, and open in a new tab', async ({ page, context }) => {
+    const url = `${HOST}/node/26237/edit?redirects`;
+    await context.route(url, route => route.fulfill({
+      status: 200, contentType: 'text/html', body: read('clone/page-people-list.html'),
+    }));
+    await settingsFor(page);
+    await page.goto(url);
+    await page.waitForSelector('.d7-proxy-ui-form-host', { timeout: OVERLAY_MOUNT_TIMEOUT });
+
+    const toggle = page.locator(`${UI} aside [data-rail-toggle="search"]`);
+    if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click();
+
+    const block = page.locator(`${UI} [data-redirects]`);
+    await expect(block).toBeVisible();
+    await expect(block.locator('[data-redirect-row]')).toHaveCount(1);
+    await expect(block.locator('[data-redirect-row]')).toContainText('/departments-centers/ny-champ/our-team');
+
+    const links = await block.locator('a').evaluateAll(as => as.map(a => ({
+      text: (a.textContent ?? '').trim(),
+      href: (a as HTMLAnchorElement).href,
+      target: a.getAttribute('target'),
+    })));
+    const add = links.find(l => /^Add redirect/.test(l.text))!;
+    const edit = links.find(l => /^Edit/.test(l.text))!;
+    const del = links.find(l => /^Delete/.test(l.text))!;
+    expect(add.href).toBe(`${HOST}/admin/config/search/redirect/add?redirect=node%2F26237&language=und`);
+    expect(edit.href).toBe(`${HOST}/admin/config/search/redirect/edit/54702`);
+    expect(del.href).toBe(`${HOST}/admin/config/search/redirect/delete/54702`);
+    for (const l of links) expect(l.target, l.text).toBe('_blank');
+  });
+
+  test('a node with no redirects still offers Add redirect', async ({ page, context }) => {
+    const url = `${HOST}/node/5050/edit?no-redirects`;
+    await context.route(url, route => route.fulfill({
+      status: 200, contentType: 'text/html', body: read('clone/page-nursing-empty-paragraphs.html'),
+    }));
+    await settingsFor(page);
+    await page.goto(url);
+    await page.waitForSelector('.d7-proxy-ui-form-host', { timeout: OVERLAY_MOUNT_TIMEOUT });
+
+    const toggle = page.locator(`${UI} aside [data-rail-toggle="search"]`);
+    if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click();
+
+    const block = page.locator(`${UI} [data-redirects]`);
+    await expect(block).toContainText('No redirects point to this page.');
+    await expect(block.locator('[data-redirect-row]')).toHaveCount(0);
+    await expect(block.getByRole('link', { name: /Add redirect/ })).toBeVisible();
+  });
+
   test('a profile can be picked in a related field that already has one', async ({ page, context }) => {
     /**
      * Reported: "I can't select an existing profile in related content."

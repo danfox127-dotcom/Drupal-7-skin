@@ -1115,3 +1115,49 @@ test.describe('Gallery: a Paragraphs field with only an add button', () => {
     expect(nested).toEqual([]);
   });
 });
+
+/**
+ * The Redirect module's "URL redirects" tab holds no form controls at all: a table of the
+ * redirects that point at this node, and an "Add URL redirect" link. The walker collects
+ * controls, so the tab produced no field and the editor had nowhere to show it — reported
+ * as "the redirect menu in the native form is not in the extension". It is read on its own.
+ * Both fixtures are real edit forms: People List (vagelos) has one redirect, the nursing
+ * page has none.
+ */
+test.describe('URL redirects: a tab with no form controls', () => {
+  const redirectsOf = (page: import('@playwright/test').Page) => page.evaluate(() => {
+    const api = (window as any).FormSchema;
+    return api.discoverSchema(document, { pathname: '/node/1/edit' }).redirects;
+  });
+
+  test('the existing redirect is read, with where it comes from and its Edit and Delete links', async ({ page }) => {
+    await open(page, 'clone/page-people-list.html');
+    expect(await redirectsOf(page)).toEqual({
+      addHref: '/admin/config/search/redirect/add?redirect=node/26237&language=und&destination=node/26237/edit',
+      emptyText: '',
+      rows: [{
+        from: 'departments-centers/ny-champ/our-team',
+        fromHref: '/departments-centers/ny-champ/our-team',
+        status: 'Enabled',
+        enabled: true,
+        type: 'Default (301)',
+        editHref: '/admin/config/search/redirect/edit/54702?destination=node/26237/edit',
+        deleteHref: '/admin/config/search/redirect/delete/54702?destination=node/26237/edit',
+      }],
+    });
+  });
+
+  test('a node with no redirects still offers Add, and says Drupal\'s own empty message', async ({ page }) => {
+    await open(page, 'clone/page-nursing-empty-paragraphs.html');
+    expect(await redirectsOf(page)).toEqual({
+      addHref: '/admin/config/search/redirect/add?redirect=node/5050&language=und&destination=node/5050/edit',
+      emptyText: 'No URL redirects available.',
+      rows: [],
+    });
+  });
+
+  test('a form without the tab has no redirects at all, rather than an empty list', async ({ page }) => {
+    await open(page, 'captured/news.html');
+    expect(await redirectsOf(page)).toBeNull();
+  });
+});

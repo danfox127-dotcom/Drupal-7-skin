@@ -289,9 +289,13 @@ export const NodeEditor = ({ schema, slottedFields }: Props) => {
     () => LEFT_ORDER.filter(s => (fieldsBySection.get(s) ?? []).length > 0),
     [fieldsBySection]
   );
+  /**
+   * Search & Social is also shown for a form whose only URL content is its redirects tab,
+   * which holds no fields and would otherwise never earn the panel.
+   */
   const primaryPanels = useMemo(
-    () => RAIL_PRIMARY.filter(s => panelFields(s).length > 0),
-    [panelFields]
+    () => RAIL_PRIMARY.filter(s => panelFields(s).length > 0 || (s === 'search' && schema.redirects)),
+    [panelFields, schema.redirects]
   );
   const secondaryPanels = useMemo(
     () => RAIL_SECONDARY.filter(s => panelFields(s).length > 0),
@@ -615,6 +619,7 @@ export const NodeEditor = ({ schema, slottedFields }: Props) => {
                         summary={summaryField}
                         errorFor={errorFor}
                         renderFields={renderFields}
+                        redirects={schema.redirects}
                       />
                     )
                     : renderFields(fields, section)}

@@ -37,7 +37,7 @@ const snapshot = (fields: CapturedField[], over: Partial<NodeSnapshot> = {}): No
 });
 
 const schema = (fields: FieldDescriptor[], contentType = 'page'): FormSchema => ({
-  contentType, detectedFrom: 'url-add', fields, verticalTabs: [],
+  contentType, detectedFrom: 'url-add', fields, verticalTabs: [], redirects: null,
   form: {} as HTMLFormElement,
 });
 

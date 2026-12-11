@@ -10,6 +10,7 @@ export {
 export { assignSection, SECTION_RULES, isNodeTitle } from './sectionRules';
 export { keepFieldOrder } from './order';
 export { displayLabelFor, wasRelabelled, assignDisplayLabels } from './displayLabels';
+export { readRedirects, redirectLinkForNewTab } from './redirects';
 
 /**
  * Detects the content type.
