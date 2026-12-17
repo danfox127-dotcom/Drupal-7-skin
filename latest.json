@@ -1,5 +1,5 @@
 {
-  "version": "0.8.2",
-  "notes": "URL redirects now appear in Search & Social on the edit form: the old addresses that send visitors to the page, with Add redirect, Edit and Delete. They open in a new tab, so nothing typed on the form is lost.",
-  "download": "https://github.com/danfox127-dotcom/Drupal-7-skin/releases/download/v0.8.2/d7-studio-extension-0.8.2.zip"
+  "version": "0.8.3",
+  "notes": "Now runs on columbia-lyme.org, so its pages can be copied into vagelos and columbiadoctors with Copy this page and Paste the copied page. Chrome will ask you to approve access to columbia-lyme.org once after this update. Also: URL redirects appear in Search & Social on the edit form.",
+  "download": "https://github.com/danfox127-dotcom/Drupal-7-skin/releases/download/v0.8.3/d7-studio-extension-0.8.3.zip"
 }
