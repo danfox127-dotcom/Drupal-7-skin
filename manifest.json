@@ -19,7 +19,9 @@
     "https://*.columbiadoctors.org/admin/*",
     "https://*.columbiadoctors.org/node/*",
     "https://*.columbia.edu/admin/*",
-    "https://*.columbia.edu/node/*"
+    "https://*.columbia.edu/node/*",
+    "https://*.columbia-lyme.org/admin/*",
+    "https://*.columbia-lyme.org/node/*"
   ],
   "optional_host_permissions": [
     "*://*/*"
@@ -46,7 +48,9 @@
         "https://*.columbiadoctors.org/admin/*",
         "https://*.columbiadoctors.org/node/*",
         "https://*.columbia.edu/admin/*",
-        "https://*.columbia.edu/node/*"
+        "https://*.columbia.edu/node/*",
+        "https://*.columbia-lyme.org/admin/*",
+        "https://*.columbia-lyme.org/node/*"
       ]
     }
   ]

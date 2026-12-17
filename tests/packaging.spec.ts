@@ -177,12 +177,12 @@ test.describe('Chrome Web Store readiness', () => {
     }
   });
 
-  test('requests no host permission beyond the two Columbia domains', () => {
+  test('requests no host permission beyond the Columbia domains', () => {
     // The always-granted set. The importer's *://*/* is OPTIONAL and requested at
     // runtime per origin, which is the distinction a reviewer cares about.
     const manifest = readJson(path.join(DIST, 'manifest.json'));
     for (const pattern of manifest.host_permissions as string[]) {
-      expect(pattern).toMatch(/columbia\.edu|columbiadoctors\.org/);
+      expect(pattern).toMatch(/^https:\/\/\*\.(columbia\.edu|columbiadoctors\.org|columbia-lyme\.org)\//);
     }
     expect(manifest.optional_host_permissions).toContain('*://*/*');
     expect(manifest.host_permissions).not.toContain('*://*/*');

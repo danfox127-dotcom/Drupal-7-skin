@@ -118,7 +118,8 @@ URL, and it can be changed later.
     Everything happens in the browser, unless you connect to Varys. The extension fills
     forms in; it never saves or publishes anything on its own — you press Save.
 
-    Its interface runs only on columbia.edu and columbiadoctors.org administrative paths
+    Its interface runs only on columbia.edu, columbiadoctors.org and columbia-lyme.org
+    administrative paths
     (/admin/ and /node/); it does not run on any other page, apart from the Varys notice
     described below. Nothing about you or your pages is sent anywhere unless you click
     Connect to Varys. If you do, a summary of each page you save (its address, the before
@@ -231,12 +232,14 @@ common cause of a slow review. These are accurate as of the current manifest.
     beside a suggested heading in Varys's suggestions panel, which copies that heading when
     the user clicks it. The extension never reads the clipboard.
 
-**Host permissions — all four, listed exactly as the manifest declares them:**
+**Host permissions — all six, listed exactly as the manifest declares them:**
 
     https://*.columbia.edu/admin/*
     https://*.columbia.edu/node/*
     https://*.columbiadoctors.org/admin/*
     https://*.columbiadoctors.org/node/*
+    https://*.columbia-lyme.org/admin/*
+    https://*.columbia-lyme.org/node/*
 
 
     The Drupal 7 sites the extension exists to improve. The content scripts that read and
@@ -247,7 +250,9 @@ common cause of a slow review. These are accurate as of the current manifest.
     page of those hosts, and the Varys result notice (see scripting above) can appear on a
     site's public pages. Nothing else uses that reach. The wildcard subdomain is required
     because the university runs many Drupal 7 sites across columbia.edu subdomains and they
-    are added and renamed regularly.
+    are added and renamed regularly. columbia-lyme.org is Columbia's Lyme disease site, a Drupal 7
+    site on a domain of its own; its pages are being moved into the university's other
+    sites, which the extension's Copy this page and Paste the copied page do.
 
 **Optional host permission — `*://*/*`**
 

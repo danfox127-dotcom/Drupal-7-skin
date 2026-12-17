@@ -103,6 +103,12 @@ const HOST = 'https://www.cuimc.columbia.edu';
  */
 const UNNAMED_HOST = 'https://someothersite.columbia.edu';
 
+/**
+ * columbia-lyme.org: a Columbia Drupal 7 site on its own domain, being migrated to vagelos
+ * and columbiadoctors. Its own TLD, so neither Columbia wildcard covers it.
+ */
+const LYME_HOST = 'https://www.columbia-lyme.org';
+
 export const test = base.extend<{
   context: BrowserContext;
   extensionId: string;
@@ -186,7 +192,7 @@ export const test = base.extend<{
      */
     await context.route('**varys.fly.dev/**', route => route.abort('blockedbyclient'));
 
-    await context.route(`**columbia.edu/**`, route => {
+    const serveFixture = (route: import('@playwright/test').Route) => {
       const url = route.request().url();
       const match = ROUTES.find(([pattern]) => pattern.test(url));
       if (!match) {
@@ -194,7 +200,10 @@ export const test = base.extend<{
         return;
       }
       route.fulfill({ status: 200, contentType: 'text/html', body: read(match[1]) });
-    });
+    };
+    await context.route(`**columbia.edu/**`, serveFixture);
+    // Also serves notcolumbia-lyme.org, so the lookalike test is refused by the manifest, not by DNS.
+    await context.route(`**columbia-lyme.org/**`, serveFixture);
 
     await use(context);
     await context.close();
@@ -633,6 +642,18 @@ test.describe('D7 Studio: copying a page between sites', () => {
     await expect(page.locator('input[name="title"]')).toHaveValue(TITLE);
   });
 
+  test('a page copied on columbia-lyme.org pastes into a Columbia site', async ({ page }) => {
+    // What the Lyme site is for: copying its pages into vagelos and columbiadoctors.
+    await page.goto(`${LYME_HOST}/node/18948/edit`);
+    await openPalette(page);
+    await choose(page, 'Copy this page for pasting');
+    await expect(toast(page)).toContainText('Page copied');
+
+    await page.goto(`${HOST}/node/add/page`);
+    await openPalette(page);
+    await expect(page.locator(`${OVERLAY} >> text=Paste the copied page`)).toBeVisible();
+  });
+
   test('Paste is not offered when nothing has been copied', async ({ page }) => {
     /**
      * Each test gets a fresh browser context, so storage starts empty here. The command
@@ -882,6 +903,16 @@ test.describe('D7 Studio: host matching', () => {
   test('a deep subdomain matches, since `*.` spans multiple levels', async ({ page }) => {
     await page.goto('https://www.vagelos.columbia.edu/admin/structure/menu/manage/main-menu');
     await expect(page.locator(`${UI} [data-menu-row]`)).toHaveCount(13);
+  });
+
+  test('columbia-lyme.org, a domain of its own, runs the editor', async ({ page }) => {
+    await page.goto(`${LYME_HOST}/node/123/edit`);
+    await expect(page.locator(`${UI} >> text=Menu Parent Selector`)).toBeVisible();
+  });
+
+  test('a lookalike of columbia-lyme.org is not matched', async ({ page }) => {
+    await page.goto('https://www.notcolumbia-lyme.org/node/123/edit');
+    await expect(page.locator(UI)).toHaveCount(0);
   });
 
   test('paths outside /admin and /node are not matched', async ({ page }) => {

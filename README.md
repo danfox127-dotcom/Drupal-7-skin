@@ -4,13 +4,16 @@ Use this browser extension to make it easier to navigate drupal 7
 ## Which sites it runs on
 
 ```
-*://*.columbiadoctors.org/{admin,node}/*
-*://*.columbia.edu/{admin,node}/*
+https://*.columbiadoctors.org/{admin,node}/*
+https://*.columbia.edu/{admin,node}/*
+https://*.columbia-lyme.org/{admin,node}/*
 ```
 
 The `columbia.edu` wildcard covers **every** Columbia subdomain — `vagelos`, `cuimc`, the
 apex domain, and any new Drupal 7 site — with no manifest edit, rebuild, or reload.
-`columbiadoctors.org` is a separate TLD, so it is listed explicitly.
+`columbiadoctors.org` and `columbia-lyme.org` are separate domains, so they are listed
+explicitly. The Lyme site is there for migration: its pages are copied into vagelos and
+columbiadoctors with **Copy this page** and **Paste the copied page**.
 
 Only `/admin/*` and `/node/*` paths match: the wildcard widens the host, not the paths, so
 ordinary Columbia pages are untouched. Lookalike domains (`notcolumbia.edu`) and
