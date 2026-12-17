@@ -33,6 +33,7 @@ and can be read at <https://github.com/danfox127-dotcom/Drupal-7-skin>.
 **The Drupal administrative page you have open.** The extension only runs its interface
 and reads forms on addresses matching `https://*.columbia.edu/admin/*`,
 `https://*.columbia.edu/node/*`, and the same two paths on `https://*.columbiadoctors.org`
+and `https://*.columbia-lyme.org`
 (secure pages only; it does not run on a plain `http://` address). On
 every other page — including the public side of those same sites — it does not run its
 interface and does not read the page. On the pages where it does run, it reads the form
@@ -57,8 +58,8 @@ about the right page.
 usually sends you on to the page's public address, which is outside those paths. There the
 extension can show its small result notice, which says whether Varys logged the save and
 offers Undo or Log it anyway. To show it, the extension draws a box on that page; it does
-not read the page. It can do this on any page of the `columbia.edu` and
-`columbiadoctors.org` hosts above, because Chrome ignores the path of a host permission
+not read the page. It can do this on any page of the `columbia.edu`,
+`columbiadoctors.org` and `columbia-lyme.org` hosts above, because Chrome ignores the path of a host permission
 when an extension adds something to a page through its scripting API.
 
 **Tabs it follows, and only if you have connected it to Varys.** Chrome tells the extension
